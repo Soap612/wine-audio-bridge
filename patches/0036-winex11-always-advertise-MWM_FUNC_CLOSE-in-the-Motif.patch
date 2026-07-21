@@ -1,7 +1,8 @@
-From a080cbd2c3493398ff37a874f0dd635e13d632ac Mon Sep 17 00:00:00 2001
+From d3ccefe93b5cee1ce2290e1367c52f4154cee8c6 Mon Sep 17 00:00:00 2001
 From: ableton-wine <local@ableton-wine>
 Date: Sun, 19 Jul 2026 11:37:13 +0200
-Subject: [PATCH] winex11: always advertise MWM_FUNC_CLOSE in the Motif hints
+Subject: [PATCH 36/41] winex11: always advertise MWM_FUNC_CLOSE in the Motif
+ hints
 
 Live's main window is WS_DISABLED while its startup modal is up.  When
 the window is mapped during that phase, set_mwm_hints omits
@@ -25,10 +26,10 @@ Fixes shibco/ableton-linux#31.
  1 file changed, 9 insertions(+), 2 deletions(-)
 
 diff --git a/dlls/winex11.drv/window.c b/dlls/winex11.drv/window.c
-index 9d1697d6..f4e110ff 100644
+index adcbeb8e..8bd2c7e3 100644
 --- a/dlls/winex11.drv/window.c
 +++ b/dlls/winex11.drv/window.c
-@@ -1073,11 +1073,18 @@ static void set_mwm_hints( struct x11drv_win_data *data, UINT style, UINT ex_sty
+@@ -1104,11 +1104,18 @@ static void set_mwm_hints( struct x11drv_win_data *data, UINT style, UINT ex_sty
      else
      {
          mwm_hints.decorations = get_mwm_decorations( data, style, ex_style );
@@ -49,6 +50,3 @@ index 9d1697d6..f4e110ff 100644
              if (style & WS_MINIMIZEBOX) mwm_hints.functions |= MWM_FUNC_MINIMIZE;
              if (style & WS_MAXIMIZEBOX) mwm_hints.functions |= MWM_FUNC_MAXIMIZE;
  
--- 
-2.55.0
-

@@ -1,4 +1,7 @@
-Subject: winex11: never flip a mapped window to managed
+From 687a5826974954161edf648a4f0a01976abf3fea Mon Sep 17 00:00:00 2001
+From: dist <build@localhost>
+Date: Thu, 1 Jan 2026 00:00:00 +0000
+Subject: [PATCH 38/41] winex11: never flip a mapped window to managed
 
 Issue #3, second half: Live's Preferences dropdown lists are its own
 WS_POPUP windows, shown unmanaged (override-redirect) via SetWindowPos
@@ -33,10 +36,10 @@ is why patch 0038's focus gate alone did not resolve the issue.
  1 file changed, 14 insertions(+)
 
 diff --git a/dlls/winex11.drv/window.c b/dlls/winex11.drv/window.c
-index 9d1697d6..a92506e2 100644
+index 8bd2c7e3..85161e2f 100644
 --- a/dlls/winex11.drv/window.c
 +++ b/dlls/winex11.drv/window.c
-@@ -1890,6 +1890,20 @@ static void window_set_managed( struct x11drv_win_data *data, BOOL new_managed )
+@@ -1948,6 +1948,20 @@ static void window_set_managed( struct x11drv_win_data *data, BOOL new_managed )
          return;
      }
  

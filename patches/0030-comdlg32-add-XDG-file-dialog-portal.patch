@@ -1,4 +1,7 @@
-Subject: comdlg32: add XDG file dialog portal
+From ac3cfc57054db004f84b46903709280bde5a84f7 Mon Sep 17 00:00:00 2001
+From: dist <build@localhost>
+Date: Thu, 1 Jan 2026 00:00:00 +0000
+Subject: [PATCH 30/41] comdlg32: add XDG file dialog portal
 
 ---
  dlls/comdlg32/Makefile.in   |    6 +-
@@ -3218,10 +3221,10 @@ index ebaf01e7..8510b1d8 100644
      info.pidlRet = NULL;
      info.lpBrowseInfo = lpbi;
 diff --git a/include/Makefile.in b/include/Makefile.in
-index 47df75fb..9c7cfb5a 100644
+index 72a8d439..f5a4487e 100644
 --- a/include/Makefile.in
 +++ b/include/Makefile.in
-@@ -1109,6 +1109,7 @@ SOURCES = \
+@@ -1110,6 +1110,7 @@ SOURCES = \
  	windowscontracts.idl \
  	windowsx.h \
  	wine/afd.h \
