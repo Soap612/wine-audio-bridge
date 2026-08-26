@@ -1,16 +1,16 @@
-dist-version: 2026.08.24.2
+dist-version: 2026.08.26.1
 wine:         wine-11.13
 base:         giang17/wine d2d1-dcomp-11.13 @ 5c23dd1c
 prefix:       /opt/wine-d2d1-nspa-11.13 (configure-time only; tarball is relocatable, see relocation gate)
 patches:      104
 wine-patches: 94
 pipeasio-patches: 10
-patch-head:   dfc73a38590ff64a8a10446c147a4f02664e06c8
-patch-stack:  3782a90a450e19a012ec62aebcc167f2381c25e1329ae8fdbcad88ba872c8812
-source-tree:  bb42a734597be000e1c05616353028013da58471862a324984ab8fab603542bd
+patch-head:   a8a9f5e076ee2e8fbe61be13dc5191712eac07f7
+patch-stack:  76cfc6cbc45dc8d16d388c6ba15d725c73ebcd738714750c98be884a7acc81ce
+source-tree:  b34d3c81024712aa21f47b4fcfa2003197ee59c220138565514a69b18f22e4a4
 builder-packages: 1dcd332ce0fa5ccbf47b1a26d6288e11c6de0584571d7239e7e63ba641a4187c
 cabextract-static: 7943e60673f029eeb7150dd201f39a8cdefa16b7995a948540789d659b1bc92b
-ableton-linkd: a67948e6989713300d612e590713b01344a64e9df37bd89cbc85c92098b456f6
+ableton-linkd: d8a0c7d91c69778cd07ca8b832314d4e84a4dfa0b1af532a91eaec233534745d
 pipeasio:     1.5.0
 pipewire-floor: 1.4.2 (required for both client library and daemon at install and driver startup)
 pipewire-version-probe: 4ea7a631decb71c0c9dfa562c916efeb82df8b5d7187b06e942f74dbbb63c31f
@@ -21,9 +21,9 @@ pipeasio-tests: CTest non-integration scope passed (unit, registration/layout, A
 pipeasio-no-qt: CMake driver build/install + non-integration CTest passed
 pipeasio-sanitizers: ASan+UBSan unit+panel passed (driver imports verified); TSan unit passed
 ntsync:       yes (vendored linux/ntsync.h 006437ee52a3e04f921df77081eb5c21c44c71f598b10ac534c6ef9e78296262)
-libusb-pe:    09d24bd4b41e4fa517f539904ecd50c4605499e1baa072f9a22d3069466fa398
+libusb-pe:    bf156f2ce618e4f66836e2b2e2b9fc88523ddc5074e4ee552389f25d8567c723
 libusb-unix:  9d918088af64a1fea465f1a78e0885b29161f9061f950fb0892dd26764cc4298
 portal-unix:  2bc1af44d3aa5452d8ecee3c1cea3fd948cd1019222ac46eb00b17b251b8fa57
 pipeasio-pe:  9143f186c90faedd9220752d57c201871e3b864cf4bbd0097e3ad6f8e1ac6794
-pipeasio-unix: 2619883a498d36d5b5bf135e192557e8ccaadf11062aaabea11d4bfd57989be5
+pipeasio-unix: 6d5710c4a3f46f1396cb51277bca867d8c8a615a1ceebf71842190beab5ffcd3
 built-on:     Ubuntu 22.04 (glibc 2.35)
