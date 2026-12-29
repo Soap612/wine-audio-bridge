@@ -1,449 +1,256 @@
-# Ableton Live on Linux
+<h1 align="center">wine-audio-bridge</h1>
 
-![Ableton Live running on Linux](screenshot.png)
+<p align="center">Run Ableton Live 11 and 12 with Push hardware on Linux, using Wine and an open-source audio stack.</p>
 
-Produce and perform with Ableton Live on a self-sovereign, open-source
-stack. This project makes the popular Berlin-based DAW and its ecosystem of 
-products a first-class Linux citizen, with zero compromises.
+<p align="center">
+<a href="https://github.com/Soap612/wine-audio-bridge"><img src="https://img.shields.io/github/stars/Soap612/wine-audio-bridge?style=social" alt="GitHub stars"></a> <img src="https://img.shields.io/github/last-commit/Soap612/wine-audio-bridge" alt="Last commit"> <img src="https://img.shields.io/github/issues/Soap612/wine-audio-bridge" alt="Open issues"> <img src="https://img.shields.io/github/languages/top/Soap612/wine-audio-bridge" alt="Top language">
+</p>
 
-It is also absolutely **not affiliated with or endorsed in any way by Ableton
-AG** and respects the Ableton terms of service.
+## Table of contents
 
-[Download the latest installer](https://github.com/shibco/ableton-linux/releases/latest/download/install-ableton-latest.run)
+- [Introduction](#introduction)
+- [What it does](#what-it-does)
+- [Features](#features)
+- [Quick start / Installation](#quick-start--installation)
+- [Usage](#usage)
+- [Configuration](#configuration)
+- [Running different versions of Live](#running-different-versions-of-live)
+- [Project structure](#project-structure)
+- [Development](#development)
+- [Contributing](#contributing)
+- [License](#license)
+- [Provenance and credits](#provenance-and-credits)
 
-Follow the project on [Bluesky](https://bsky.app/profile/wires.sh) to stay up to date.
+## Introduction
+
+This repository mirrors the files of the [shibco/ableton-linux](https://github.com/shibco/ableton-linux) project, which packages Ableton Live for Linux. The project provides an installer that sets up a Wine prefix, a launcher, and the Linux integration needed to run Live 11 and Live 12 and Push 1, Push 2 and Push 3 controllers on a Linux desktop.
+
+This project is not affiliated with or endorsed by Ableton AG. You need your own Ableton Live installer and activation details to use it.
+
+## What it does
+
+The installer takes an Ableton Live installer archive that you have downloaded from Ableton and prepares a Wine-based runtime for it. It then provides an `ableton-live` launcher that starts Live with the project's Linux integration in place. Updates and removal are handled by the same installer script.
+
+The project also includes experimental work tracked in the repository's `notes/` and `patches/` directories, such as Wine patches for Push display and USB access and a PipeASIO low-latency audio path.
 
 ## Features
 
-This project supports:
+The upstream project documents support for the following.
 
-   - **Software:**
-      - **Live 12** - Intro, Standard, Suite, Lite and Trial
-      - **Live 11** - Intro, Standard, Suite, Lite and Trial
-      - **Cycling '74** - Max 8, Max 9 and Max for Live (Live 11 and 12)
-      - **Live 12+ Beta**
-      - **Splice integration**
-      - **Ableton Cloud**
-      - **Ableton Link**
-      - **Experimental Extensions SDK support**
-   - **Hardware:**
-      - **Push 1**
-      - **Push 2**
-      - **Push 3**
+**Software**
 
-_**Ableton Move** support is coming soon._
+- Live 12 and Live 11, in the Intro, Standard, Suite, Lite and Trial editions
+- Cycling '74 Max 8, Max 9 and Max for Live (Live 11 and 12)
+- Live 12+ Beta
+- Splice integration
+- Ableton Cloud
+- Ableton Link
+- Experimental Extensions SDK support
 
-The Ableton-Linux runtime supports everyday writing, production and live
-performance with:
+**Hardware**
 
-- MIDI controllers and audio interfaces that can appear, disconnect and return
-  while Live stays open
-- Low-latency PipeASIO audio for live performance
-- Linux desktop integration with native file types and dialogs, advanced font rendering
-  and reuse of your own desktop fonts in application windows
-- Automatic light and dark desktop theme detection
-- No-fuss support for desktop resolutions, HiDPI displays, and fractional scaling
-- Fixes for VST-specific display, audio, and stability problems
-- Optimisations that help Live and Max start faster, use fewer resources and
-  run more reliably under Wine
-- Dozens of nice-to-haves, quality-of-life fixes, and other polish
-- Auditable builds with pinned inputs, checksum verification, and public documentation
+- Push 1, Push 2 and Push 3
+- Ableton Move support is listed as coming soon.
 
-Experimental AArch64 work for Apple Silicon computers that run Asahi Linux is
-tracked in [draft PR 259](https://github.com/shibco/ableton-linux/pull/259).
+**Runtime behaviour**
 
-## Installation
+- MIDI controllers and audio interfaces that can disconnect and return while Live stays open
+- Low-latency PipeASIO audio
+- Native Linux file dialogs and file types, font rendering, and reuse of desktop fonts
+- Automatic light and dark theme detection
+- Support for HiDPI displays and fractional scaling
+- Optimisations intended to make Live and Max start faster under Wine
+- Auditable builds with pinned inputs and checksum verification
+
+## Quick start / Installation
 
 ### Requirements
 
-The main installer needs an x86-64 Linux system that meets Ableton Live's
-hardware requirements.
-
-Additionally, you need:
+The main installer needs an x86-64 Linux system that meets Ableton Live's hardware requirements, plus:
 
 - glibc 2.35 or newer
 - PipeWire 1.4.2 or newer
-- [Linux 6.14 or newer with active NTSync](TROUBLESHOOTING.md#live-reports-that-ntsync-is-inactive)
+- Linux 6.14 or newer with active NTSync (see [TROUBLESHOOTING.md](TROUBLESHOOTING.md#live-reports-that-ntsync-is-inactive))
 - GStreamer with its base and good plugin sets
 - GNU coreutils, `tar`, `zstd`, and `flock`
-- your installation files and activation details from Ableton
+- Your Ableton Live installation files and activation details
 
-For most people, a modern and up-to-date Linux distribution, such as SteamOS,
-Ubuntu, CachyOS, or Arch, will already fulfil the userspace requirements.
-NTSync support varies between distributions. Some systems need newer system or
-kernel packages; the linked check confirms when it is ready for Live.
+Some older distributions, such as Debian 12, Linux Mint, and Pop!_OS 24.04 and earlier, ship a PipeWire version that is too old. Update PipeWire first; see [TROUBLESHOOTING.md](TROUBLESHOOTING.md#the-installer-says-pipewire-is-too-old).
 
-Some distros - such as Debian 12, Linux Mint, and Pop!_OS 24.04 and earlier - 
-ship an older version of the Linux audio system, Pipewire. If you are running
-one of these distros, you will need to update Pipewire before installing Ableton Live 
-on Linux. [We have a guide for doing this](TROUBLESHOOTING.md#the-installer-says-pipewire-is-too-old),
-to help you get going.
+NixOS users should install using the flake. See [FLAKE.md](FLAKE.md).
 
-### Getting started
+### Getting the installer
 
-Even if you are new to Linux, getting Ableton Live to run on Linux is usually
-straightforward:
+1. Download the Ableton Live installation ZIP from Ableton.
+2. Download the `install-ableton-latest.run` installer from the upstream project's release. This mirror does not host a separate copy of the release.
+3. Place both files in the same directory, such as `~/Downloads`.
 
-1. Download the Ableton Live installation ZIP from Ableton.com.
-2. Download [the latest version of our installer](https://github.com/shibco/ableton-linux/releases/latest/download/install-ableton-latest.run).
-3. Double-click the `install-ableton-latest.run` file.
+### Running the installer
 
-Note: Installation on NixOS requires using the flake. [Details here](FLAKE.md).
+You can run the installer from a terminal:
 
-You can also run the installer from the terminal.
+```bash
+sh ~/Downloads/install-ableton-latest.run install
+```
 
-   ```bash
-   sh ~/Downloads/install-ableton-latest.run install
-   ```
+If you have several Ableton Live installers, point the installer at the one you want:
 
-If you have a few different Ableton Live installers on your computer, you
-can specify one to install by pointing the installer at it with the `--live-installer`
-flag:
+```bash
+sh ~/Downloads/install-ableton-latest.run install \
+  --live-installer "$HOME/Downloads/Ableton Live 12 Installer.zip"
+```
 
-   ```bash
-   sh ~/Downloads/install-ableton-latest.run install \
-     --live-installer "$HOME/Downloads/Ableton Live 12 Installer.zip"
-   ```
+If you do not specify an archive, the installer looks for one in the same directory. Once started, the installation is mostly automatic.
 
-For best results, double-check the name of the Ableton installer you have downloaded. 
-If you run the installer by itself without explicitly pointing to an Ableton Live archive, 
-the installer will try to find one in the same directory.
+### First launch
 
-Once started, the install is mostly automatic.
+Go to **Settings > Audio** in Live, set **Driver Type** to **ASIO**, and set **Audio Device** to **PipeASIO**.
 
-### Running Live
+## Usage
 
-Start Ableton Live the way you normally start applications on your Linux OS.
-
-You can also start Live from the command line. Open a new terminal window, and run this command:
+Start Live from your desktop's application menu, or from a terminal:
 
 ```bash
 ableton-live
 ```
 
-You can also specify a Live Set to quickly open on launch:
+Open a Live Set on launch:
 
 ```bash
 ableton-live "/path/to/Your Set.als"
 ```
 
-Environment variables change how the `ableton-live` command behaves. The
-launcher explains every available setting and its default:
+Show the launcher's settings and defaults, or its command-line options:
 
 ```bash
 ableton-live --config
+ableton-live --help
 ```
 
-Run `ableton-live --help` for its command-line options.
+### Updating
 
-For more details on how to run Live 11, follow the [Live 11 instructions](#live-11).
-
-### First launch
-
-When you first start Live, you'll need to set up your audio. Go to
-**Settings > Audio**, set **Driver Type** to **ASIO**, and set
-**Audio Device** to **PipeASIO**.
-
-### Updates
-
-Ableton Live handles its own application updates, but to protect your privacy,
-we intentionally designed this project to **not** update itself automatically. 
-
-To get the latest updates and functionality, [find and download the latest release](https://github.com/shibco/ableton-linux/releases/latest),
-then from a terminal, use this command:
+The project does not update itself automatically. To update, download the latest release and run:
 
 ```bash
 sh ~/Downloads/install-ableton-latest.run update
 ```
 
-The update installs the fixes and features in the
-[changelog](CHANGELOG.md). It preserves your Live installation, authorisation
-and projects. Read the latest entry before updating because a release can
-change a launcher default or ask you to select a renamed device again.
+Read the latest entry in [CHANGELOG.md](CHANGELOG.md) before updating, because a release can change a launcher default or ask you to select a renamed device again.
 
 ### Uninstalling
 
-To remove the recorded Linux files and Wine runtime while keeping the Wine
-prefix, Live, authorization, installer settings, and shared records, run:
-
-```bash
-sh ~/Downloads/install-ableton-latest.run uninstall
-```
-
-The command above selects `--keep-prefix`. You can also write the option:
+Remove the Linux files and Wine runtime but keep the Wine prefix, Live, authorization and projects:
 
 ```bash
 sh ~/Downloads/install-ableton-latest.run uninstall --keep-prefix
 ```
 
-To remove the ableton-linux prefix, Live, its authorization, and plug-ins installed
-inside that prefix as well:
+Remove the prefix, Live, its authorization and plug-ins installed inside it:
 
 ```bash
 sh ~/Downloads/install-ableton-latest.run uninstall --delete-prefix
 ```
 
-If a recorded Linux file or link changed after installation, uninstall asks
-whether to remove it. Keep is the default answer.
+If you enabled Link, run `link disable` before uninstalling. For other installer commands, see [INSTALLER.md](INSTALLER.md).
 
-Run `link disable` before uninstall when Link opened a firewall port or enabled
-the user service.
+## Configuration
 
-### Other functionality 
-Our installer supports a range of commands for advanced users or complicated
-use cases. To understand what you can do with the installer, take a look at
-the [full list of available commands](INSTALLER.md).
+The launcher reads settings from environment variables. Running `ableton-live --config` lists every setting and its default.
 
-## Running different versions of Ableton Live on the same computer
-
-This installer brings Linux compatibility to every edition of Live 11 and 12.
-We worked hard on this! You can install one Live 11 edition and one Live 12
-edition together.
-
-### Live 12
-
-The installer detects Live 12 from the named Ableton installer file. If it
-cannot identify a renamed file, pass `--live-major 12` explicitly.
-
-### Live 11
-
-We support Live 11, but with limited resources, we are choosing to focus on
-Live 12 for now. Live 11 works well in most cases, but has seen less testing
-than Live 12.
-
-To install Live 11:
-
-1. In your terminal window, tell the installer you want to install Live 11:
-
-   ```bash
-   sh ~/Downloads/install-ableton-latest.run install \
-     --live-installer "$HOME/Downloads/Ableton Live 11 Installer.zip" \
-     --live-major 11
-   ```
-
-   The first setup downloads extra Live 11 support files, so it needs internet
-   access.
-
-2. After the first launch, complete the
-   [one-time Max for Live repair](TROUBLESHOOTING.md#live-11-max-for-live-fails-after-the-first-launch).
-
-3. Before importing WMA or video files, read the
-   [Live 11 media limitation](TROUBLESHOOTING.md#live-11-media-files-can-crash-live).
-
-When you run Live from the command line, the launcher will automatically detect
-Live 11 if it is the only version installed. If Live 11 and Live 12 are both
-installed, the launcher defaults to the newest major version.
-
-To launch a specific version of Live, use `env ABLETON_LIVE_VERSION=11 ableton-live` to specify it. If you install
-multiple editions of the same major version, follow the
-[launcher troubleshooting](TROUBLESHOOTING.md#the-launcher-finds-more-than-one-live-installation).
-
-## Instruments and Effects
-
-We are working on ensuring compatibility with as many VSTs as possible.
-This is an ongoing process, and we will soon launch a compatibility and 
-stability table to track requested VSTs and plugins.
-
-There are two ways to install Windows plugins:
-
-### If you have a Windows installer
-
-1. Download your VST's installer.
-2. Open a terminal window and run:
-
-   ```bash
-   env WINEPREFIX="$HOME/.wine-ableton" \
-     "$HOME/.local/opt/wine-d2d1-nspa-11.13/bin/wine" \
-     "/path/to/PluginInstaller.exe"
-   ```
-
-3. Your installer should install directly into your Ableton environment. By
-   default, this is `~/.wine-ableton`.
-
-You can also use the command in step 2 to run patches, software updaters, and
-copy-protection tools.
-
-If you are using the nix flake, use the procedure [detailed here](FLAKE.md#wine) instead.
-
-### If you have a VST3 file
-
-You can install Windows `.vst3` bundles by copying them directly into:
-
-```text
-~/.wine-ableton/drive_c/Program Files/Common Files/VST3/
-```
-
-### If you have a Linux VST or CLAP instrument or effect
-
-We are working on proper Linux VST and CLAP support, but it is not implemented
-in this project yet. For now, an
-[experimental Carla workflow](TROUBLESHOOTING.md#my-linux-vst-or-clap-plugins-dont-appear-in-live)
-can route Linux-native plugins through PipeWire.
-
-## Hardware
-
-This project supports Ableton Push alongside common audio interfaces and MIDI
-controllers.
-
-### Ableton Push 1 and 2 setup
-
-1. Connect your Ableton Push.
-2. Start Ableton Live.
-
-Live detects Push 1 automatically.
-
-For Push 2, configure one control-surface row under
-Settings or Preferences > Link, Tempo and MIDI:
-
-- control surface: `Push2`
-- input: `Ableton Push 2 Live Port`
-- output: `Ableton Push 2 Live Port`
-
-Turn on the input and output Remote switches. Use the
-[Push 2 connection steps](TROUBLESHOOTING.md#push-2-connection-steps)
-for a dark display.
-
-### Ableton Push 3 setup
-
-Push 3 controller mode works with Live 12. Hardware tests covered a controller
-model and a standalone model in control mode.
-
-1. Add USB access for your desktop session.
-
-   ```bash
-   printf '%s\n' 'SUBSYSTEM=="usb", ATTR{idVendor}=="2982", ATTR{idProduct}=="1969", MODE="0660", TAG+="uaccess"' |
-     sudo tee /etc/udev/rules.d/60-ableton-push3.rules >/dev/null
-   ```
-
-2. Reload the device rules.
-
-   ```bash
-   sudo udevadm control --reload-rules
-   ```
-
-3. Select control mode on a standalone Push 3.
-4. Disconnect and reconnect Push 3.
-5. Start Live.
-
-Keep the Push 3 control-surface rows empty. Live creates the control surface
-automatically. A successful connection clears Push's connection screen and
-brings its display and controls to life. If Live offers a firmware update,
-follow the power prompt and start Live again after Push restarts.
-
-Use the
-[Push 3 connection steps](TROUBLESHOOTING.md#push-3-stays-on-the-connection-screen)
-when Push keeps showing its connection screen. The
-[Push 3 technical note](notes/ABLETON-WINE-PUSH3-USB.md) records the design,
-test results, and current limits.
-
-## Ableton Link
-
-Link keeps Live in time with other music software and devices on your local
-network. This project sets Link up as a background service that runs while Live
-is open.
-
-### Using Link
-
-Live offers Link when you use an ASIO driver.
-
-1. Set up PipeASIO with the [first launch steps](#first-launch).
-2. Enable Show Link Toggle under Settings/Preferences > Link, Tempo & MIDI.
-3. Enable Link in Live's control bar.
-
-Devices on the same local network appear automatically. See
-[Link troubleshooting](TROUBLESHOOTING.md#ableton-link-does-not-find-peers) if
-no peers appear.
-
-### Choosing when Link runs
-
-When you install Ableton Live, by default we include Link via a custom-designed
-system service called `ableton-linkd`. This service starts when you launch Live or Max
-and closes when those applications close. This is `session` mode.
-
-During installation, you can change this depending on your own preference. Add
-one of these options to any `install` or `update` command:
-
-- `--link=session` runs Link while Live or Max is open. This is the default.
-- `--link=always` starts Link after you log in and keeps it running.
-- `--link=off` turns Link off and leaves it off your system.
-
-The installer remembers your choice, so an update keeps it until you ask for
-something else. 
-
-If you have an active firewall, such as `ufw` or `firewalld`, Link needs a port
-opened before it can reach other peers. The installer detects an active firewall
-and asks for admin privileges to allow Link through.
-
-### Changing your choice later
-
-You can change your preference for how Link runs on your computer at any time 
-without reinstalling.
-
-For example, to run Link when your computer starts: 
+To choose the Live major version for a launch, set `ABLETON_LIVE_VERSION`:
 
 ```bash
-sh ~/Downloads/install-ableton-latest.run link enable --mode=always
+env ABLETON_LIVE_VERSION=11 ableton-live
 ```
 
-To turn Link off:
+## Running different versions of Live
+
+The installer supports one Live 11 edition and one Live 12 edition on the same computer.
+
+**Live 12.** The installer detects Live 12 from the Ableton installer's file name. If the file has been renamed, pass the version explicitly with `--live-major 12`.
+
+**Live 11.** Live 11 works in most cases but has received less testing than Live 12. To install it:
 
 ```bash
-sh ~/Downloads/install-ableton-latest.run link disable
+sh ~/Downloads/install-ableton-latest.run install \
+  --live-installer "$HOME/Downloads/Ableton Live 11 Installer.zip" \
+  --live-major 11
 ```
 
-This removes only the Link files, settings, and firewall rule that this project
-added. Run `sh ~/Downloads/install-ableton-latest.run link status` to see
-whether Link is running.
+The first setup downloads extra Live 11 support files, so it needs internet access. After the first launch, complete the [one-time Max for Live repair](TROUBLESHOOTING.md#live-11-max-for-live-fails-after-the-first-launch). Before importing WMA or video files, read the [Live 11 media limitation](TROUBLESHOOTING.md#live-11-media-files-can-crash-live).
 
-## Getting help
+If only Live 11 is installed, the launcher starts it automatically. If both are installed, the launcher defaults to the newest major version. If you have several editions of the same major version, see the [launcher troubleshooting](TROUBLESHOOTING.md#the-launcher-finds-more-than-one-live-installation).
 
-This project is still in active development. If you run into problems, **do not
-think that your problem is too small**. 
+## Project structure
 
-Start with the [common troubleshooting steps](TROUBLESHOOTING.md).
+The top-level layout, as tracked in this repository:
 
-If you're still stuck, file an issue [on GitHub](https://github.com/shibco/ableton-linux/issues/new/choose)
-or come visit us in the [Ableton on Linux Discord](https://discord.gg/aUf46aSE39).
-When you post issues in our `#issues` Discord forum, we sync your posts to GitHub, 
-to keep our knowledge from being locked away inside a hidden Discord server.
+| Path | Contents |
+| --- | --- |
+| `scripts/` | Installer, launcher, uninstaller, PipeASIO and Link setup, and test scripts |
+| `patches/` | Wine patch series, including `pipeasio/` and `performance/` subsets |
+| `nix/` | Nix packaging for Wine, PipeASIO and ableton-linkd |
+| `desktop/` | Desktop entries, MIME types and icons |
+| `bin/` | Beta launcher and portal helper scripts |
+| `tools/` | Small C tools and build scripts |
+| `notes/` | Engineering notes on individual issues and findings |
+| `beta/` | Beta tester kit and profiling scripts |
+| `dist/` | Build information and checksums for published Wine archives |
+| `.github/` | Issue template and CI workflows |
 
-## Development and contributing
+Key documents: [BUILDING.md](BUILDING.md), [INSTALLER.md](INSTALLER.md), [TROUBLESHOOTING.md](TROUBLESHOOTING.md), [FLAKE.md](FLAKE.md), [CHANGELOG.md](CHANGELOG.md).
 
-We welcome all kinds of contributions. If you've found a fix for a niche VST
-or a workaround for a particular environment, please tell us!
+<details>
+<summary>Other notable files</summary>
 
-Start with:
+- `flake.nix` and `flake.lock`: Nix flake definition and pinned inputs
+- `Containerfile` and `scripts/container-build.sh`: container-based build
+- `Makefile` and `build.sh`: build entry points
+- `VERSION`: project version
+- `LICENCE`: licence terms
+- `screenshot.png`: screenshot used by the upstream README
 
-- [Build from source](BUILDING.md)
-- [Implementation notes](notes/)
-- [CPU and audio benchmark guide](bench/README.md)
-- [CPU optimisation research summary in PR 270](https://github.com/shibco/ableton-linux/pull/270)
-- [Experimental PipeWire Pro Audio comparison](notes/PIPEWIRE-PRO-AUDIO-AB.md)
+</details>
 
-Contributors must follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+## Development
 
-## Credits
+Build instructions are in [BUILDING.md](BUILDING.md). CI workflows are in `.github/workflows/`, and the build pipeline can be inspected there.
 
-Maintained by [Cade 'shibco' Diehm](https://shiba.computer/about) and
-[Lucas 'ClickSentinel' Gillingham](https://github.com/ClickSentinel), with help from
-[trendwhore](https://github.com/trendwhore), 
-[jackson-57](https://github.com/jackson-57),
-[seebass22](https://github.com/seebass22),
-[jttdev](https://github.com/jttdev),
-[astrazds](https://github.com/astrazds),
-[Version33](https://github.com/Version33),
-[Sajattack](https://github.com/sajattack) (for the Aarch64 port work),
-[0tanh](https://github.com/0tanh), and [yioannides](https://github.com/yioannides) for the application and MIME icons.
+Most behaviour is covered by shell tests in `scripts/`, named `test-*.sh`, `test-*.py` or `test-*.ps1`. Run one directly, for example:
 
-This project is based on the `d2d1-dcomp` stack from 
-[giang17/wine](https://github.com/giang17/wine), specifically, we forked
-from branch `d2d1-dcomp-11.13` and `5c23dd1c` to continue building our work 
-from these solid foundations. _Thank you! <3_ 
+```bash
+sh scripts/test-live-options.sh
+```
 
-ENCORE by [wowitsjack](https://github.com/wowitsjack) informed some early patches.
+Shell scripts are checked with the settings in `.shellcheckrc`.
 
-Questions: [cade@parare.al](mailto:cade@parare.al)
+Clone the repository to work on it:
 
-## AI Disclosure
+```bash
+git clone https://github.com/Soap612/wine-audio-bridge.git
+cd wine-audio-bridge
+```
 
-This project uses open-source local models Qwen 3.8 and Kimi K3 to assist with diagnosis, research, QA, documentation review, and build scripts. We will not accept fully-vibecoded contributions as the risk of regression is too high.
+## Contributing
+
+Contributions are welcome. To propose a change:
+
+```bash
+git checkout -b my-change
+# edit files, then run the relevant tests in scripts/
+git add -A
+git commit -m "Describe the change"
+git push -u origin my-change
+```
+
+Then open a pull request on GitHub. For bugs, use the template in `.github/ISSUE_TEMPLATE/bug-report.md`.
+
+## License
+
+The project's terms are set out in the [LICENCE](LICENCE) file in this repository.
+
+## Provenance and credits
+
+This repository mirrors [shibco/ableton-linux](https://github.com/shibco/ableton-linux), whose README describes the project, its features and its installer. All credit for the original project belongs to its authors and contributors.
+
+The commit history in this repository has been re-authored to this repository's owner, Soap612. Files and their contents follow the upstream project's tree; the history does not reflect the upstream authors' individual commits.
